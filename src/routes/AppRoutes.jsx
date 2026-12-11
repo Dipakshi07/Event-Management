@@ -101,15 +101,24 @@ function AppRoutes() {
         element={<Navigate to="/login" replace />}
       />
 
-      <Route path="/login" element={<Login />} />
-      <Route path="/signup" element={<Signup />} />
+      <Route
+        path="/login"
+        element={<Login />}
+      />
 
-      {/* PUBLIC EVENT */}
+      <Route
+        path="/signup"
+        element={<Signup />}
+      />
+
+      {/* PUBLIC EVENT PAGE */}
+      {/* Example: /event/annual-tech-conference */}
       <Route
         path="/event/:slug"
         element={<PublicEventPage />}
       />
 
+      {/* PUBLIC REGISTRATION SUCCESS */}
       <Route
         path="/registration-success/:registrationId"
         element={<RegistrationSuccess />}
@@ -157,7 +166,10 @@ function AppRoutes() {
         path="/analytics"
         element={
           <ProtectedLayout>
-            <Navigate to="/dashboard/overview" replace />
+            <Navigate
+              to="/dashboard/overview"
+              replace
+            />
           </ProtectedLayout>
         }
       />
@@ -340,16 +352,29 @@ function AppRoutes() {
 
       <Route
         path="/registrations"
-        element={<Navigate to="/participants" replace />}
+        element={
+          <Navigate
+            to="/participants"
+            replace
+          />
+        }
       />
 
       {/* ADMIN */}
       <Route
         path="/admin"
-        element={<Navigate to="/admin/login" replace />}
+        element={
+          <Navigate
+            to="/admin/login"
+            replace
+          />
+        }
       />
 
-      <Route path="/admin/login" element={<AdminLogin />} />
+      <Route
+        path="/admin/login"
+        element={<AdminLogin />}
+      />
 
       <Route
         path="/admin/dashboard"
@@ -378,7 +403,7 @@ function AppRoutes() {
         }
       />
 
-      {/* 404 */}
+      {/* FALLBACK */}
       <Route
         path="*"
         element={<Navigate to="/login" replace />}

@@ -50,11 +50,10 @@ const EventsList = () => {
   }, [events]);
 
   const getEventStatus = (event) => {
-    if (event.status) {
-      return String(event.status).toLowerCase();
-    }
-
-    return event.isPublished ? "published" : "draft";
+    return String(
+      event.status ||
+      (event.isPublished ? "published" : "draft")
+    ).toLowerCase();
   };
 
   const filteredEvents = useMemo(() => {
@@ -75,10 +74,12 @@ const EventsList = () => {
       const eventStatus = getEventStatus(event);
 
       const matchesStatus =
-        status === "All" || eventStatus === status.toLowerCase();
+        status === "All" ||
+        eventStatus === status.toLowerCase();
 
       const matchesCategory =
-        category === "All" || event.category === category;
+        category === "All" ||
+        event.category === category;
 
       return (
         matchesSearch &&
@@ -102,18 +103,30 @@ const EventsList = () => {
 
       setMenuId(null);
     } catch (error) {
-      window.alert(error.message || "Unable to delete event.");
+      window.alert(
+        error.message || "Unable to delete event."
+      );
     } finally {
       setDeletingId(null);
     }
   };
 
   const openEventDetails = (eventId) => {
+    if (!eventId) {
+      window.alert("Event ID is missing.");
+      return;
+    }
+
     setMenuId(null);
     navigate(`/events/${eventId}`);
   };
 
   const openEditEvent = (eventId) => {
+    if (!eventId) {
+      window.alert("Event ID is missing.");
+      return;
+    }
+
     setMenuId(null);
     navigate(`/events/${eventId}/edit`);
   };
@@ -121,15 +134,27 @@ const EventsList = () => {
   const openPublicEvent = (event) => {
     setMenuId(null);
 
-    if (!event.slug) {
+    const slug = String(event?.slug || "").trim();
+
+    if (!slug) {
       window.alert(
-        "This event does not have a public URL yet. Please save or publish the event first."
+        "Public URL is not available. Please edit and save the event, then publish it."
       );
       return;
     }
 
+    if (getEventStatus(event) !== "published") {
+      window.alert(
+        "Please publish this event before opening its public page."
+      );
+      return;
+    }
+
+    const publicUrl =
+      `${window.location.origin}/event/${encodeURIComponent(slug)}`;
+
     window.open(
-      `/event/${encodeURIComponent(event.slug)}`,
+      publicUrl,
       "_blank",
       "noopener,noreferrer"
     );
@@ -141,7 +166,6 @@ const EventsList = () => {
 
   return (
     <div className="events-page">
-      {/* Page Header */}
       <div className="events-heading">
         <div>
           <span className="eyebrow">
@@ -164,7 +188,6 @@ const EventsList = () => {
         </button>
       </div>
 
-      {/* Search and Filters */}
       <div className="events-toolbar">
         <div className="events-search">
           <Search size={19} />
@@ -218,7 +241,6 @@ const EventsList = () => {
         </div>
       </div>
 
-      {/* Results */}
       <div className="events-results">
         <span>
           Showing{" "}
@@ -240,7 +262,6 @@ const EventsList = () => {
         )}
       </div>
 
-      {/* Events */}
       {filteredEvents.length === 0 ? (
         <EmptyState
           title={
@@ -272,14 +293,14 @@ const EventsList = () => {
                 ? event.registrations.length
                 : Number(event.registrations) || 0);
 
-            const isPublished = eventStatus === "published";
+            const isPublished =
+              eventStatus === "published";
 
             return (
               <article
                 className="event-card"
                 key={eventId}
               >
-                {/* Event Cover */}
                 <div className="event-cover">
                   {event.banner ? (
                     <img
@@ -293,14 +314,12 @@ const EventsList = () => {
                     </div>
                   )}
 
-                  {/* Status */}
                   <span
                     className={`event-status ${eventStatus}`}
                   >
                     {eventStatus}
                   </span>
 
-                  {/* Menu Button */}
                   <button
                     className="event-menu-btn"
                     onClick={() =>
@@ -314,7 +333,6 @@ const EventsList = () => {
                     <MoreVertical size={20} />
                   </button>
 
-                  {/* Dropdown Menu */}
                   {menuId === eventId && (
                     <div className="event-menu">
                       <button
@@ -324,9 +342,10 @@ const EventsList = () => {
                         View details
                       </button>
 
-                      {isPublished && event.slug && (
+                      {isPublished && (
                         <button
                           onClick={() => openPublicEvent(event)}
+                          disabled={!event.slug}
                         >
                           <ExternalLink size={16} />
                           View public page
@@ -354,7 +373,6 @@ const EventsList = () => {
                   )}
                 </div>
 
-                {/* Event Content */}
                 <div className="event-card-content">
                   <span className="event-category">
                     {event.category || "General"}
@@ -364,7 +382,6 @@ const EventsList = () => {
                     {event.title || "Untitled Event"}
                   </h3>
 
-                  {/* Event Information */}
                   <div className="event-meta">
                     <span>
                       <CalendarDays size={16} />
@@ -383,15 +400,14 @@ const EventsList = () => {
                     <span>
                       <MapPin size={16} />
 
-                      {event.venue ||
-                        event.location ||
-                        (String(event.eventType).toLowerCase() === "online"
-                          ? "Online Event"
-                          : "Location not set")}
+                      {String(event.eventType).toLowerCase() === "online"
+                        ? "Online Event"
+                        : event.venue ||
+                          event.location ||
+                          "Location not set"}
                     </span>
                   </div>
 
-                  {/* Footer */}
                   <div className="event-card-footer">
                     <div className="event-attendees">
                       <Users size={17} />

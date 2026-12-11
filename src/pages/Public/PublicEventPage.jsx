@@ -1,6 +1,7 @@
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
+
 import {
   CalendarDays,
   Clock3,
@@ -13,6 +14,7 @@ import {
   Globe,
   LoaderCircle,
   AlertCircle,
+  RefreshCw,
 } from "lucide-react";
 
 import PublicRegistrationForm from "./PublicRegistrationForm";
@@ -29,11 +31,16 @@ const PublicEventPage = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [showForm, setShowForm] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
 
-  useEffect(() => {
-    const controller = new AbortController();
+  const fetchEvent = useCallback(
+    async (signal) => {
+      if (!slug) {
+        setError("Event link is invalid.");
+        setLoading(false);
+        return;
+      }
 
-    const fetchEvent = async () => {
       try {
         setLoading(true);
         setError("");
@@ -44,15 +51,21 @@ const PublicEventPage = () => {
           `${API_URL}/api/public/events/${encodeURIComponent(slug)}`,
           {
             method: "GET",
-            signal: controller.signal,
+            headers: {
+              Accept: "application/json",
+            },
+            signal,
           }
         );
 
-        const result = await response.json();
+        const result = await response.json().catch(() => ({}));
 
         if (!response.ok || result.success === false) {
           throw new Error(
-            result.message || "Unable to find this event."
+            result.message ||
+              (response.status === 404
+                ? "This event does not exist or is not publicly available."
+                : "Unable to load this event.")
           );
         }
 
@@ -62,31 +75,49 @@ const PublicEventPage = () => {
           result.data ||
           result;
 
-        if (!eventData?._id) {
-          throw new Error("Invalid event information received.");
+        if (
+          !eventData ||
+          typeof eventData !== "object" ||
+          !eventData._id
+        ) {
+          throw new Error(
+            "Event information is missing or invalid."
+          );
+        }
+
+        if (String(eventData.status).toLowerCase() !== "published") {
+          throw new Error(
+            "This event is not currently published."
+          );
         }
 
         setEvent(eventData);
       } catch (err) {
         if (err.name !== "AbortError") {
-          setError(err.message || "Something went wrong.");
+          setError(
+            err.message || "Something went wrong while loading the event."
+          );
         }
       } finally {
-        if (!controller.signal.aborted) {
+        if (!signal.aborted) {
           setLoading(false);
         }
       }
-    };
+    },
+    [slug]
+  );
 
-    if (slug) {
-      fetchEvent();
-    } else {
-      setError("Event link is invalid.");
-      setLoading(false);
-    }
+  useEffect(() => {
+    const controller = new AbortController();
+
+    fetchEvent(controller.signal);
 
     return () => controller.abort();
-  }, [slug]);
+  }, [fetchEvent, refreshKey]);
+
+  const retryFetch = () => {
+    setRefreshKey((current) => current + 1);
+  };
 
   const formatDate = (date) => {
     if (!date) return "To be announced";
@@ -104,13 +135,11 @@ const PublicEventPage = () => {
     });
   };
 
-  const getTickets = () => {
-    if (!Array.isArray(event?.tickets)) return [];
-
-    return event.tickets.filter(
-      (ticket) => ticket.isActive !== false
-    );
-  };
+  const tickets = Array.isArray(event?.tickets)
+    ? event.tickets.filter(
+        (ticket) => ticket.isActive !== false
+      )
+    : [];
 
   const getTicketAvailability = (ticket) => {
     const quantity = Number(ticket.quantity || 0);
@@ -119,7 +148,7 @@ const PublicEventPage = () => {
     return Math.max(quantity - sold, 0);
   };
 
-  const registrationOpen = () => {
+  const isRegistrationOpen = () => {
     if (!event || event.status !== "published") {
       return false;
     }
@@ -154,11 +183,9 @@ const PublicEventPage = () => {
       return false;
     }
 
-    const activeTickets = getTickets();
-
     if (
-      activeTickets.length > 0 &&
-      !activeTickets.some(
+      tickets.length > 0 &&
+      !tickets.some(
         (ticket) => getTicketAvailability(ticket) > 0
       )
     ) {
@@ -174,10 +201,12 @@ const PublicEventPage = () => {
     setShowForm(true);
 
     window.setTimeout(() => {
-      document.getElementById("public-register")?.scrollIntoView({
-        behavior: "smooth",
-        block: "start",
-      });
+      document
+        .getElementById("public-register")
+        ?.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        });
     }, 100);
   };
 
@@ -219,7 +248,10 @@ const PublicEventPage = () => {
         return (
           <div className="public-schedule">
             {items.map((item, index) => (
-              <div className="public-schedule-item" key={index}>
+              <div
+                className="public-schedule-item"
+                key={index}
+              >
                 <span className="schedule-time">
                   {item.time || "TBA"}
                 </span>
@@ -237,7 +269,10 @@ const PublicEventPage = () => {
         return (
           <div className="public-people-grid">
             {items.map((person, index) => (
-              <article className="public-person-card" key={index}>
+              <article
+                className="public-person-card"
+                key={index}
+              >
                 {person.image ? (
                   <img
                     src={person.image}
@@ -245,7 +280,9 @@ const PublicEventPage = () => {
                   />
                 ) : (
                   <div className="public-person-placeholder">
-                    {(person.name || "?").charAt(0).toUpperCase()}
+                    {(person.name || "?")
+                      .charAt(0)
+                      .toUpperCase()}
                   </div>
                 )}
 
@@ -261,7 +298,10 @@ const PublicEventPage = () => {
         return (
           <div className="public-sponsors-grid">
             {items.map((sponsor, index) => (
-              <div className="public-sponsor-card" key={index}>
+              <div
+                className="public-sponsor-card"
+                key={index}
+              >
                 {sponsor.logo ? (
                   <img
                     src={sponsor.logo}
@@ -310,7 +350,10 @@ const PublicEventPage = () => {
         return (
           <div className="public-faq-list">
             {items.map((faq, index) => (
-              <details className="public-faq" key={index}>
+              <details
+                className="public-faq"
+                key={index}
+              >
                 <summary>{faq.question}</summary>
                 <p>{faq.answer}</p>
               </details>
@@ -362,7 +405,10 @@ const PublicEventPage = () => {
   if (loading) {
     return (
       <div className="public-event-state">
-        <LoaderCircle className="public-spinner" size={38} />
+        <LoaderCircle
+          className="public-spinner"
+          size={38}
+        />
         <p>Loading event details...</p>
       </div>
     );
@@ -372,9 +418,23 @@ const PublicEventPage = () => {
     return (
       <div className="public-event-state">
         <AlertCircle size={42} />
+
         <h2>Event Not Found</h2>
-        <p>{error || "This event is unavailable."}</p>
-        <Link to="/">Go to Home</Link>
+
+        <p>
+          {error || "This event is unavailable."}
+        </p>
+
+        <button
+          type="button"
+          className="public-primary-button"
+          onClick={retryFetch}
+        >
+          <RefreshCw size={17} />
+          Try Again
+        </button>
+
+        <Link to="/login">Go to Login</Link>
       </div>
     );
   }
@@ -392,8 +452,7 @@ const PublicEventPage = () => {
     : [];
 
   const banner = event.banner || "";
-  const tickets = getTickets();
-  const isOpen = registrationOpen();
+  const isOpen = isRegistrationOpen();
 
   const primaryColor = theme.primaryColor || "#635bff";
   const backgroundColor = theme.backgroundColor || "#ffffff";
@@ -407,26 +466,7 @@ const PublicEventPage = () => {
 
   const eventLocation = isOnline
     ? "Online Event"
-    : event.venue || "Location to be announced";
-
-  const totalCapacity = tickets.reduce(
-    (total, ticket) =>
-      total + Number(ticket.quantity || 0),
-    0
-  );
-
-  const remainingCapacity =
-    totalCapacity > 0
-      ? Math.max(
-          totalCapacity -
-            tickets.reduce(
-              (total, ticket) =>
-                total + Number(ticket.sold || 0),
-              0
-            ),
-          0
-        )
-      : null;
+    : event.venue || event.location || "Location to be announced";
 
   return (
     <div
@@ -502,7 +542,9 @@ const PublicEventPage = () => {
               disabled={!isOpen}
               onClick={openRegistration}
             >
-              {isOpen ? "Book Your Free Ticket" : "Registration Closed"}
+              {isOpen
+                ? "Book Your Free Ticket"
+                : "Registration Closed"}
               <ArrowRight size={18} />
             </button>
           </div>
@@ -537,7 +579,9 @@ const PublicEventPage = () => {
         <div>
           <Users />
           <span>Registrations</span>
-          <strong>{Number(event.totalRegistrations || 0)}</strong>
+          <strong>
+            {Number(event.totalRegistrations || 0)}
+          </strong>
         </div>
       </section>
 
@@ -566,14 +610,15 @@ const PublicEventPage = () => {
               <span>CHOOSE YOUR PASS</span>
               <h2>Available Free Tickets</h2>
               <p>
-                Select the pass that suits you. All tickets for this
-                event are free.
+                Select the pass that suits you. All tickets for
+                this event are free.
               </p>
             </div>
 
             <div className="public-ticket-grid">
               {tickets.map((ticket) => {
-                const available = getTicketAvailability(ticket);
+                const available =
+                  getTicketAvailability(ticket);
 
                 return (
                   <article
@@ -581,9 +626,7 @@ const PublicEventPage = () => {
                     key={ticket._id || ticket.name}
                   >
                     <h3>{ticket.name}</h3>
-
                     <strong>Free</strong>
-
                     <p>{ticket.description}</p>
 
                     <span
@@ -630,7 +673,9 @@ const PublicEventPage = () => {
             <PublicRegistrationForm
               event={event}
               onSuccess={() => {
-                // PublicRegistrationForm handles its own success state.
+                // Registration form displays its own success state.
+                // Reload event data to refresh registration and ticket counts.
+                retryFetch();
               }}
             />
           ) : (
@@ -660,7 +705,9 @@ const PublicEventPage = () => {
           EventFlow
         </Link>
 
-        <p>Powered by EventFlow Event Management Platform</p>
+        <p>
+          Powered by EventFlow Event Management Platform
+        </p>
       </footer>
     </div>
   );
