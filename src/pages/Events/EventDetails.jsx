@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 
 import { useEvents } from "../../hooks/useEvents";
-import Loader from "../../components/Loader";
+import Loader from "../../Components/Loader";
 import "./EventDetails.css";
 
 const EventDetails = () => {

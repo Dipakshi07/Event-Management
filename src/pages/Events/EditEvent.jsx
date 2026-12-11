@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, Save, ImagePlus, CalendarDays } from "lucide-react";
 import { useEvents } from "../../hooks/useEvents";
-import Loader from "../../components/Loader";
+import Loader from "../../Components/Loader";
 import "./EditEvent.css";
 
 const EditEvent = () => {
