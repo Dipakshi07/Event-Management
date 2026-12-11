@@ -29,71 +29,87 @@ const PublicEventPage = () => {
 
   const [event, setEvent] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
   const [showForm, setShowForm] = useState(false);
-  const [refreshKey, setRefreshKey] = useState(0);
+  const [registrationCompleted, setRegistrationCompleted] =
+    useState(false);
 
   // Fetch event using MongoDB ID
-  const fetchEvent = useCallback(async (signal) => {
-    if (!eventId) {
-      setError("Event ID is missing.");
-      setLoading(false);
-      return;
-    }
-
-    try {
-      setLoading(true);
-      setError("");
-
-      const response = await fetch(
-        `${API_URL}/api/public/events/id/${encodeURIComponent(eventId)}`,
-        {
-          method: "GET",
-          headers: {
-            Accept: "application/json",
-          },
-          signal,
-        }
-      );
-
-      const result = await response.json().catch(() => ({}));
-
-      if (!response.ok || result.success === false) {
-        throw new Error(
-          result.message ||
-            (response.status === 404
-              ? "This event does not exist or is not publicly available."
-              : "Unable to load this event.")
-        );
-      }
-
-      const eventData =
-        result.event ||
-        result.data?.event ||
-        result.data ||
-        result;
-
-      if (!eventData || !eventData._id) {
-        throw new Error("Event information is missing or invalid.");
-      }
-
-      if (String(eventData.status).toLowerCase() !== "published") {
-        throw new Error("This event is not currently published.");
-      }
-
-      setEvent(eventData);
-    } catch (err) {
-      if (err.name !== "AbortError") {
-        setError(
-          err.message || "Something went wrong while loading the event."
-        );
-      }
-    } finally {
-      if (!signal.aborted) {
+  const fetchEvent = useCallback(
+    async (signal, isRefresh = false) => {
+      if (!eventId) {
+        setError("Event ID is missing.");
         setLoading(false);
+        return;
       }
-    }
-  }, [eventId]);
+
+      try {
+        if (isRefresh) {
+          setRefreshing(true);
+        } else {
+          setLoading(true);
+        }
+
+        setError("");
+
+        const response = await fetch(
+          `${API_URL}/api/public/events/id/${encodeURIComponent(
+            eventId
+          )}`,
+          {
+            method: "GET",
+            headers: {
+              Accept: "application/json",
+            },
+            signal,
+          }
+        );
+
+        const result = await response.json().catch(() => ({}));
+
+        if (!response.ok || result.success === false) {
+          throw new Error(
+            result.message ||
+              (response.status === 404
+                ? "This event does not exist or is not publicly available."
+                : "Unable to load this event.")
+          );
+        }
+
+        const eventData =
+          result.event ||
+          result.data?.event ||
+          result.data ||
+          result;
+
+        if (!eventData?._id) {
+          throw new Error("Event information is missing or invalid.");
+        }
+
+        if (
+          String(eventData.status).toLowerCase() !== "published"
+        ) {
+          throw new Error("This event is not currently published.");
+        }
+
+        setEvent(eventData);
+      } catch (err) {
+        if (err.name !== "AbortError") {
+          setError(
+            err.message ||
+              "Something went wrong while loading the event."
+          );
+        }
+      } finally {
+        if (!signal.aborted) {
+          setLoading(false);
+          setRefreshing(false);
+        }
+      }
+    },
+    [eventId]
+  );
 
   useEffect(() => {
     const controller = new AbortController();
@@ -101,17 +117,21 @@ const PublicEventPage = () => {
     fetchEvent(controller.signal);
 
     return () => controller.abort();
-  }, [fetchEvent, refreshKey]);
+  }, [fetchEvent]);
 
   const retryFetch = () => {
-    setRefreshKey((current) => current + 1);
+    const controller = new AbortController();
+    fetchEvent(controller.signal);
   };
 
-  // Refresh event details without unmounting registration form
+  // Refresh event details after registration.
+  // Do not show the full loading screen during refresh.
   const refreshEventData = async () => {
     try {
       const response = await fetch(
-        `${API_URL}/api/public/events/id/${encodeURIComponent(eventId)}`,
+        `${API_URL}/api/public/events/id/${encodeURIComponent(
+          eventId
+        )}`,
         {
           headers: {
             Accept: "application/json",
@@ -122,7 +142,9 @@ const PublicEventPage = () => {
       const result = await response.json().catch(() => ({}));
 
       if (!response.ok || result.success === false) {
-        throw new Error(result.message || "Unable to refresh event.");
+        throw new Error(
+          result.message || "Unable to refresh event."
+        );
       }
 
       const updatedEvent =
@@ -131,12 +153,23 @@ const PublicEventPage = () => {
         result.data ||
         result;
 
-      if (updatedEvent?._id) {
+      if (
+        updatedEvent?._id &&
+        String(updatedEvent.status).toLowerCase() === "published"
+      ) {
         setEvent(updatedEvent);
       }
     } catch (err) {
       console.error("Event refresh error:", err);
     }
+  };
+
+  // Called after successful registration
+  const handleRegistrationSuccess = (registrationData) => {
+    setRegistrationCompleted(true);
+
+    // Refresh counts without unmounting the form
+    refreshEventData();
   };
 
   const formatDate = (date) => {
@@ -406,7 +439,8 @@ const PublicEventPage = () => {
     }
   };
 
-  if (loading) {
+  // Initial loading screen
+  if (loading && !event) {
     return (
       <div className="public-event-state">
         <LoaderCircle className="public-spinner" size={38} />
@@ -415,14 +449,15 @@ const PublicEventPage = () => {
     );
   }
 
-  if (error || !event) {
+  // Event error screen
+  if (error && !event) {
     return (
       <div className="public-event-state">
         <AlertCircle size={42} />
 
         <h2>Event Not Found</h2>
 
-        <p>{error || "This event is unavailable."}</p>
+        <p>{error}</p>
 
         <button
           type="button"
@@ -437,6 +472,8 @@ const PublicEventPage = () => {
       </div>
     );
   }
+
+  if (!event) return null;
 
   const landingPage = event.landingPage || {};
   const theme = landingPage.theme || {};
@@ -485,9 +522,13 @@ const PublicEventPage = () => {
         <button
           className="public-nav-register"
           onClick={openRegistration}
-          disabled={!isOpen}
+          disabled={!isOpen || registrationCompleted}
         >
-          {isOpen ? "Book Free Ticket" : "Registration Closed"}
+          {registrationCompleted
+            ? "Registration Submitted"
+            : isOpen
+              ? "Book Free Ticket"
+              : "Registration Closed"}
           <ArrowRight size={16} />
         </button>
       </header>
@@ -532,12 +573,14 @@ const PublicEventPage = () => {
 
             <button
               className="public-primary-button"
-              disabled={!isOpen}
+              disabled={!isOpen || registrationCompleted}
               onClick={openRegistration}
             >
-              {isOpen
-                ? "Book Your Free Ticket"
-                : "Registration Closed"}
+              {registrationCompleted
+                ? "Registration Submitted"
+                : isOpen
+                  ? "Book Your Free Ticket"
+                  : "Registration Closed"}
               <ArrowRight size={18} />
             </button>
           </div>
@@ -566,7 +609,13 @@ const PublicEventPage = () => {
         <div>
           <Ticket />
           <span>Registration</span>
-          <strong>{isOpen ? "Free & Open" : "Closed"}</strong>
+          <strong>
+            {registrationCompleted
+              ? "Submitted"
+              : isOpen
+                ? "Free & Open"
+                : "Closed"}
+          </strong>
         </div>
 
         <div>
@@ -652,7 +701,13 @@ const PublicEventPage = () => {
             </p>
           </div>
 
-          {!isOpen ? (
+          {/* Keep mounted after successful registration */}
+          {showForm ? (
+            <PublicRegistrationForm
+              event={event}
+              onSuccess={handleRegistrationSuccess}
+            />
+          ) : !isOpen ? (
             <div className="registration-locked">
               <Ticket size={32} />
               <h3>Registration is currently unavailable</h3>
@@ -661,11 +716,6 @@ const PublicEventPage = () => {
                 closed. Please check back later.
               </p>
             </div>
-          ) : showForm ? (
-            <PublicRegistrationForm
-              event={event}
-              onSuccess={refreshEventData}
-            />
           ) : (
             <div className="registration-locked">
               <Ticket size={32} />
