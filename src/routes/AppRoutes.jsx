@@ -114,8 +114,8 @@ function AppRoutes() {
       {/* PUBLIC EVENT PAGE */}
       {/* Example: /event/annual-tech-conference */}
       <Route
-        path="/event/:slug"
-        element={<PublicEventPage />}
+         path="/public-event/:eventId"
+         element={<PublicEventPage />}
       />
 
       {/* PUBLIC REGISTRATION SUCCESS */}

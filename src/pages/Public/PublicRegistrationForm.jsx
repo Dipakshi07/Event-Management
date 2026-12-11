@@ -93,8 +93,13 @@ const PublicRegistrationForm = ({ event, onSuccess }) => {
 
   // Validate participant details and custom fields
   const validateForm = () => {
-    if (!event?.slug) {
-      return "Invalid event link. Please reopen the event page.";
+    // Use MongoDB Event ID instead of slug
+    if (!event?._id) {
+      return "Invalid event information. Please refresh the event page.";
+    }
+
+    if (event.status !== "published") {
+      return "This event is not available for registration.";
     }
 
     if (!formData.attendeeName.trim()) {
@@ -179,10 +184,12 @@ const PublicRegistrationForm = ({ event, onSuccess }) => {
     return "";
   };
 
-  // Submit public registration
+  // Submit public registration using MongoDB Event ID
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
+
+    if (loading) return;
 
     const validationError = validateForm();
 
@@ -199,7 +206,10 @@ const PublicRegistrationForm = ({ event, onSuccess }) => {
         attendeeEmail: formData.attendeeEmail
           .trim()
           .toLowerCase(),
-        phone: formData.phone.trim(),
+
+        // Backend expects attendeePhone
+        attendeePhone: formData.phone.trim(),
+
         quantity: Number(formData.quantity),
         answers,
       };
@@ -209,8 +219,8 @@ const PublicRegistrationForm = ({ event, onSuccess }) => {
       }
 
       const response = await fetch(
-        `${API_URL}/api/public/events/${encodeURIComponent(
-          event.slug
+        `${API_URL}/api/public/events/id/${encodeURIComponent(
+          event._id
         )}/register`,
         {
           method: "POST",
@@ -246,6 +256,7 @@ const PublicRegistrationForm = ({ event, onSuccess }) => {
         );
       }
 
+      // Show registration success screen
       setRegistration(registrationData);
 
       if (onSuccess) {

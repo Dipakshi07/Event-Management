@@ -25,7 +25,7 @@ const API_URL = (
 ).replace(/\/+$/, "");
 
 const PublicEventPage = () => {
-  const { slug } = useParams();
+  const { eventId } = useParams();
 
   const [event, setEvent] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -33,79 +33,67 @@ const PublicEventPage = () => {
   const [showForm, setShowForm] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
 
-  const fetchEvent = useCallback(
-    async (signal) => {
-      if (!slug) {
-        setError("Event link is invalid.");
-        setLoading(false);
-        return;
-      }
+  // Fetch event using MongoDB ID
+  const fetchEvent = useCallback(async (signal) => {
+    if (!eventId) {
+      setError("Event ID is missing.");
+      setLoading(false);
+      return;
+    }
 
-      try {
-        setLoading(true);
-        setError("");
-        setEvent(null);
-        setShowForm(false);
+    try {
+      setLoading(true);
+      setError("");
 
-        const response = await fetch(
-          `${API_URL}/api/public/events/${encodeURIComponent(slug)}`,
-          {
-            method: "GET",
-            headers: {
-              Accept: "application/json",
-            },
-            signal,
-          }
+      const response = await fetch(
+        `${API_URL}/api/public/events/id/${encodeURIComponent(eventId)}`,
+        {
+          method: "GET",
+          headers: {
+            Accept: "application/json",
+          },
+          signal,
+        }
+      );
+
+      const result = await response.json().catch(() => ({}));
+
+      if (!response.ok || result.success === false) {
+        throw new Error(
+          result.message ||
+            (response.status === 404
+              ? "This event does not exist or is not publicly available."
+              : "Unable to load this event.")
         );
-
-        const result = await response.json().catch(() => ({}));
-
-        if (!response.ok || result.success === false) {
-          throw new Error(
-            result.message ||
-              (response.status === 404
-                ? "This event does not exist or is not publicly available."
-                : "Unable to load this event.")
-          );
-        }
-
-        const eventData =
-          result.event ||
-          result.data?.event ||
-          result.data ||
-          result;
-
-        if (
-          !eventData ||
-          typeof eventData !== "object" ||
-          !eventData._id
-        ) {
-          throw new Error(
-            "Event information is missing or invalid."
-          );
-        }
-
-        if (String(eventData.status).toLowerCase() !== "published") {
-          throw new Error(
-            "This event is not currently published."
-          );
-        }
-
-        setEvent(eventData);
-      } catch (err) {
-        if (err.name !== "AbortError") {
-          setError(
-            err.message || "Something went wrong while loading the event."
-          );
-        }
-      } finally {
-        if (!signal.aborted) {
-          setLoading(false);
-        }
       }
-    },
-    [slug]
-  );
+
+      const eventData =
+        result.event ||
+        result.data?.event ||
+        result.data ||
+        result;
+
+      if (!eventData || !eventData._id) {
+        throw new Error("Event information is missing or invalid.");
+      }
+
+      if (String(eventData.status).toLowerCase() !== "published") {
+        throw new Error("This event is not currently published.");
+      }
+
+      setEvent(eventData);
+    } catch (err) {
+      if (err.name !== "AbortError") {
+        setError(
+          err.message || "Something went wrong while loading the event."
+        );
+      }
+    } finally {
+      if (!signal.aborted) {
+        setLoading(false);
+      }
+    }
+  }, [eventId]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -117,6 +105,38 @@ const PublicEventPage = () => {
 
   const retryFetch = () => {
     setRefreshKey((current) => current + 1);
+  };
+
+  // Refresh event details without unmounting registration form
+  const refreshEventData = async () => {
+    try {
+      const response = await fetch(
+        `${API_URL}/api/public/events/id/${encodeURIComponent(eventId)}`,
+        {
+          headers: {
+            Accept: "application/json",
+          },
+        }
+      );
+
+      const result = await response.json().catch(() => ({}));
+
+      if (!response.ok || result.success === false) {
+        throw new Error(result.message || "Unable to refresh event.");
+      }
+
+      const updatedEvent =
+        result.event ||
+        result.data?.event ||
+        result.data ||
+        result;
+
+      if (updatedEvent?._id) {
+        setEvent(updatedEvent);
+      }
+    } catch (err) {
+      console.error("Event refresh error:", err);
+    }
   };
 
   const formatDate = (date) => {
@@ -248,10 +268,7 @@ const PublicEventPage = () => {
         return (
           <div className="public-schedule">
             {items.map((item, index) => (
-              <div
-                className="public-schedule-item"
-                key={index}
-              >
+              <div className="public-schedule-item" key={index}>
                 <span className="schedule-time">
                   {item.time || "TBA"}
                 </span>
@@ -269,10 +286,7 @@ const PublicEventPage = () => {
         return (
           <div className="public-people-grid">
             {items.map((person, index) => (
-              <article
-                className="public-person-card"
-                key={index}
-              >
+              <article className="public-person-card" key={index}>
                 {person.image ? (
                   <img
                     src={person.image}
@@ -280,9 +294,7 @@ const PublicEventPage = () => {
                   />
                 ) : (
                   <div className="public-person-placeholder">
-                    {(person.name || "?")
-                      .charAt(0)
-                      .toUpperCase()}
+                    {(person.name || "?").charAt(0).toUpperCase()}
                   </div>
                 )}
 
@@ -298,10 +310,7 @@ const PublicEventPage = () => {
         return (
           <div className="public-sponsors-grid">
             {items.map((sponsor, index) => (
-              <div
-                className="public-sponsor-card"
-                key={index}
-              >
+              <div className="public-sponsor-card" key={index}>
                 {sponsor.logo ? (
                   <img
                     src={sponsor.logo}
@@ -322,9 +331,7 @@ const PublicEventPage = () => {
 
             <div>
               <h3>
-                {content.venueName ||
-                  event.venue ||
-                  "Event Venue"}
+                {content.venueName || event.venue || "Event Venue"}
               </h3>
 
               <p>
@@ -350,10 +357,7 @@ const PublicEventPage = () => {
         return (
           <div className="public-faq-list">
             {items.map((faq, index) => (
-              <details
-                className="public-faq"
-                key={index}
-              >
+              <details className="public-faq" key={index}>
                 <summary>{faq.question}</summary>
                 <p>{faq.answer}</p>
               </details>
@@ -405,10 +409,7 @@ const PublicEventPage = () => {
   if (loading) {
     return (
       <div className="public-event-state">
-        <LoaderCircle
-          className="public-spinner"
-          size={38}
-        />
+        <LoaderCircle className="public-spinner" size={38} />
         <p>Loading event details...</p>
       </div>
     );
@@ -421,9 +422,7 @@ const PublicEventPage = () => {
 
         <h2>Event Not Found</h2>
 
-        <p>
-          {error || "This event is unavailable."}
-        </p>
+        <p>{error || "This event is unavailable."}</p>
 
         <button
           type="button"
@@ -494,9 +493,7 @@ const PublicEventPage = () => {
       </header>
 
       <section
-        className={`public-event-hero ${
-          banner ? "has-banner" : ""
-        }`}
+        className={`public-event-hero ${banner ? "has-banner" : ""}`}
         style={
           banner
             ? { backgroundImage: `url("${banner}")` }
@@ -528,11 +525,7 @@ const PublicEventPage = () => {
               </span>
 
               <span>
-                {isOnline ? (
-                  <Globe size={17} />
-                ) : (
-                  <MapPin size={17} />
-                )}
+                {isOnline ? <Globe size={17} /> : <MapPin size={17} />}
                 {eventLocation}
               </span>
             </div>
@@ -617,8 +610,7 @@ const PublicEventPage = () => {
 
             <div className="public-ticket-grid">
               {tickets.map((ticket) => {
-                const available =
-                  getTicketAvailability(ticket);
+                const available = getTicketAvailability(ticket);
 
                 return (
                   <article
@@ -672,11 +664,7 @@ const PublicEventPage = () => {
           ) : showForm ? (
             <PublicRegistrationForm
               event={event}
-              onSuccess={() => {
-                // Registration form displays its own success state.
-                // Reload event data to refresh registration and ticket counts.
-                retryFetch();
-              }}
+              onSuccess={refreshEventData}
             />
           ) : (
             <div className="registration-locked">

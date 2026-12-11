@@ -111,30 +111,18 @@ const EventsList = () => {
     }
   };
 
-  
-const openPublicEvent = (event) => {
-  setMenuId(null);
+  // Open dashboard event details
+  const openEventDetails = (eventId) => {
+    if (!eventId) {
+      window.alert("Event ID is missing.");
+      return;
+    }
 
-  const slug = String(event?.slug || "").trim();
+    setMenuId(null);
+    navigate(`/events/${eventId}`);
+  };
 
-  if (!slug) {
-    window.alert(
-      "Public URL is not available. Please edit and save the event, then publish it."
-    );
-    return;
-  }
-
-  if (getEventStatus(event) !== "published") {
-    window.alert(
-      "Please publish this event before opening its public page."
-    );
-    return;
-  }
-
-  navigate(`/event/${encodeURIComponent(slug)}`);
-};
-
-
+  // Open edit event
   const openEditEvent = (eventId) => {
     if (!eventId) {
       window.alert("Event ID is missing.");
@@ -145,33 +133,23 @@ const openPublicEvent = (event) => {
     navigate(`/events/${eventId}/edit`);
   };
 
+  // Open public event page using event ID (no slug)
   const openPublicEvent = (event) => {
     setMenuId(null);
 
-    const slug = String(event?.slug || "").trim();
+    const eventId = event?._id || event?.id;
 
-    if (!slug) {
-      window.alert(
-        "Public URL is not available. Please edit and save the event, then publish it."
-      );
+    if (!eventId) {
+      window.alert("Event ID is missing.");
       return;
     }
 
     if (getEventStatus(event) !== "published") {
-      window.alert(
-        "Please publish this event before opening its public page."
-      );
+      window.alert("Please publish this event first.");
       return;
     }
 
-    const publicUrl =
-      `${window.location.origin}/event/${encodeURIComponent(slug)}`;
-
-    window.open(
-      publicUrl,
-      "_blank",
-      "noopener,noreferrer"
-    );
+    navigate(`/public-event/${eventId}`);
   };
 
   if (loading) {
@@ -359,7 +337,6 @@ const openPublicEvent = (event) => {
                       {isPublished && (
                         <button
                           onClick={() => openPublicEvent(event)}
-                          disabled={!event.slug}
                         >
                           <ExternalLink size={16} />
                           View public page
