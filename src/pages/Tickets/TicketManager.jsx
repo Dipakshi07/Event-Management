@@ -55,7 +55,7 @@ function TicketManager() {
       setError("");
 
       const response = await fetch(
-        `${API_URL}/api/events/${eventId}/tickets`,
+        `${API_URL}api/events/${eventId}/tickets`,
         { credentials: "include" }
       );
 
