@@ -111,15 +111,29 @@ const EventsList = () => {
     }
   };
 
-  const openEventDetails = (eventId) => {
-    if (!eventId) {
-      window.alert("Event ID is missing.");
-      return;
-    }
+  
+const openPublicEvent = (event) => {
+  setMenuId(null);
 
-    setMenuId(null);
-    navigate(`/events/${eventId}`);
-  };
+  const slug = String(event?.slug || "").trim();
+
+  if (!slug) {
+    window.alert(
+      "Public URL is not available. Please edit and save the event, then publish it."
+    );
+    return;
+  }
+
+  if (getEventStatus(event) !== "published") {
+    window.alert(
+      "Please publish this event before opening its public page."
+    );
+    return;
+  }
+
+  navigate(`/event/${encodeURIComponent(slug)}`);
+};
+
 
   const openEditEvent = (eventId) => {
     if (!eventId) {
