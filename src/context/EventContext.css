@@ -1,0 +1,54 @@
+
+.event-context-loading {
+  min-height: 250px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  color: #777d91;
+  font-size: 14px;
+}
+
+.event-context-spinner {
+  width: 36px;
+  height: 36px;
+  border: 3px solid #e9e7ff;
+  border-top-color: #6257e8;
+  border-radius: 50%;
+  animation: eventContextSpin 0.8s linear infinite;
+}
+
+.event-context-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 16px;
+  margin-bottom: 18px;
+  border: 1px solid #ffd9dc;
+  border-radius: 9px;
+  background: #fff1f2;
+  color: #c83e4c;
+  font-size: 13px;
+}
+
+.event-context-error button {
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+@keyframes eventContextSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 600px) {
+  .event-context-error {
+    align-items: flex-start;
+    font-size: 12px;
+  }
+}

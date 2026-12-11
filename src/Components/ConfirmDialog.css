@@ -1,0 +1,129 @@
+
+.confirm-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(20, 25, 45, .55);
+  backdrop-filter: blur(4px);
+}
+
+.confirm-card {
+  position: relative;
+  width: 100%;
+  max-width: 410px;
+  padding: 32px 28px 26px;
+  background: #fff;
+  border-radius: 20px;
+  text-align: center;
+  box-shadow: 0 20px 70px #17203325;
+  animation: confirmEnter .22s ease;
+}
+
+.confirm-close {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  background: #f5f6fa;
+  color: #737d8f;
+  cursor: pointer;
+}
+
+.confirm-icon {
+  width: 65px;
+  height: 65px;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 18px;
+  border-radius: 19px;
+}
+
+.confirm-icon.danger {
+  background: #fff0ef;
+  color: #e04b45;
+}
+
+.confirm-icon.warning {
+  background: #fff7e7;
+  color: #dc961d;
+}
+
+.confirm-card h3 {
+  margin: 0 0 9px;
+  font-size: 19px;
+  color: #252b3b;
+}
+
+.confirm-card p {
+  margin: 0 auto;
+  max-width: 300px;
+  color: #858da0;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.confirm-actions {
+  display: flex;
+  gap: 11px;
+  margin-top: 27px;
+}
+
+.confirm-actions button {
+  flex: 1;
+  min-height: 43px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: .2s;
+}
+
+.confirm-cancel {
+  border: 1px solid #e8eaf0;
+  color: #5c6577;
+  background: #fff;
+}
+
+.confirm-cancel:hover {
+  background: #f6f7fa;
+}
+
+.confirm-submit {
+  border: 0;
+  color: #fff;
+  background: #6652db;
+}
+
+.confirm-submit:hover {
+  background: #5140c7;
+}
+
+.confirm-submit.danger-btn {
+  background: #e34e48;
+}
+
+.confirm-submit.danger-btn:hover {
+  background: #c93833;
+}
+
+.confirm-actions button:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+@keyframes confirmEnter {
+  from { opacity: 0; transform: scale(.95) translateY(10px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@media (max-width: 420px) {
+  .confirm-card { padding: 28px 18px 20px; }
+}

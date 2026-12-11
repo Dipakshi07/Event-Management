@@ -1,0 +1,40 @@
+
+.auth-context-loading {
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background: #f8f9fc;
+  color: #656b80;
+  font-family: inherit;
+}
+
+.auth-context-loading p {
+  font-size: 14px;
+  font-weight: 500;
+  margin: 0;
+}
+
+.auth-context-spinner {
+  height: 42px;
+  width: 42px;
+  border: 4px solid #e7e5ff;
+  border-top-color: #6257e8;
+  border-radius: 50%;
+  animation: authContextSpin 0.8s linear infinite;
+}
+
+@keyframes authContextSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 480px) {
+  .auth-context-loading {
+    min-height: 80vh;
+  }
+}

@@ -1,0 +1,93 @@
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: "Inter", "Segoe UI", sans-serif;
+  color: #24243b;
+  background: #f6f7fc;
+}
+
+.dashboard-layout {
+  display: flex;
+  width: 100%;
+  min-height: 100vh;
+  background: #f6f7fc;
+  overflow-x: hidden;
+}
+
+/* Main Layout */
+.dashboard-layout-main {
+  flex: 1;
+  min-width: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Main Content */
+.dashboard-main-content {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  padding: 28px 32px;
+  background: #f6f7fc;
+}
+
+/* Page Centering */
+.dashboard-page-wrapper {
+  width: 100%;
+  max-width: 1450px;
+  margin: 0 auto;
+  min-width: 0;
+}
+
+/* Large Screens */
+@media (min-width: 1600px) {
+  .dashboard-main-content {
+    padding: 36px 45px;
+  }
+
+  .dashboard-page-wrapper {
+    max-width: 1550px;
+  }
+}
+
+/* Laptop */
+@media (max-width: 1200px) {
+  .dashboard-main-content {
+    padding: 25px 22px;
+  }
+}
+
+/* Tablet */
+@media (max-width: 768px) {
+  .dashboard-layout {
+    flex-direction: column;
+  }
+
+  .dashboard-layout-main {
+    width: 100%;
+    min-height: 0;
+  }
+
+  .dashboard-main-content {
+    padding: 22px 18px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 480px) {
+  .dashboard-main-content {
+    padding: 16px 12px;
+  }
+}

@@ -1,0 +1,254 @@
+
+/* Section Manager */
+.section-manager {
+  width: 100%;
+  background: #ffffff;
+  border: 1px solid #e9eaf0;
+  border-radius: 13px;
+  padding: 18px;
+  box-sizing: border-box;
+}
+
+/* Header */
+.builder-panel-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.builder-panel-heading h3 {
+  color: #292c3e;
+  font-size: 16px;
+  font-weight: 750;
+  margin: 0 0 5px;
+}
+
+.builder-panel-heading p {
+  color: #85899b;
+  font-size: 11px;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.section-count {
+  min-width: 27px;
+  height: 27px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #eeedff;
+  color: #635bff;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+/* Section list */
+.section-manager-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.section-manager-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+  min-height: 43px;
+  padding: 6px 7px;
+  background: #ffffff;
+  border: 1px solid #ececf2;
+  border-radius: 9px;
+  transition: all 0.2s ease;
+}
+
+.section-manager-item:hover {
+  background: #fafaff;
+  border-color: #c9c5ff;
+}
+
+.section-manager-item.active {
+  background: #f1f0ff;
+  border-color: #bdb8ff;
+  box-shadow: 0 2px 8px rgba(99, 91, 255, 0.06);
+}
+
+/* Section select button */
+.section-select-button {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 3px;
+  border: none;
+  background: transparent;
+  color: #36394d;
+  text-align: left;
+  cursor: pointer;
+}
+
+.drag-icon {
+  flex-shrink: 0;
+  color: #a3a5b3;
+}
+
+.section-item-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 650;
+  text-transform: capitalize;
+}
+
+/* Action buttons */
+.section-item-actions {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  flex-shrink: 0;
+}
+
+.section-item-actions button {
+  width: 25px;
+  height: 27px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #85889a;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.section-item-actions button:hover {
+  background: #e9e8ff;
+  color: #635bff;
+}
+
+.section-item-actions button:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.section-item-actions button:disabled:hover {
+  background: transparent;
+  color: #85889a;
+}
+
+/* Remove section */
+.section-item-actions .remove-section-btn:hover {
+  background: #fff0f0;
+  color: #e34d59;
+}
+
+/* Add section area */
+.add-section-area {
+  margin-top: 21px;
+  padding-top: 17px;
+  border-top: 1px solid #ededf2;
+}
+
+.add-section-area > label {
+  display: block;
+  color: #484b5e;
+  font-size: 12px;
+  font-weight: 750;
+  margin-bottom: 9px;
+}
+
+.add-section-control {
+  display: flex;
+  gap: 7px;
+  width: 100%;
+}
+
+.add-section-control select {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 8px;
+  border: 1px solid #e2e3eb;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #414458;
+  font-size: 11px;
+  outline: none;
+  cursor: pointer;
+}
+
+.add-section-control select:focus {
+  border-color: #756cff;
+  box-shadow: 0 0 0 3px rgba(99, 91, 255, 0.08);
+}
+
+.add-section-control button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 9px 11px;
+  border: none;
+  border-radius: 8px;
+  background: #635bff;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.add-section-control button:hover {
+  background: #5047e5;
+  transform: translateY(-1px);
+}
+
+.add-section-control button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .section-manager {
+    padding: 15px;
+  }
+
+  .section-manager-item {
+    min-height: 45px;
+  }
+
+  .section-item-actions button {
+    width: 29px;
+    height: 30px;
+  }
+}
+
+@media (max-width: 480px) {
+  .section-manager {
+    padding: 13px;
+  }
+
+  .builder-panel-heading h3 {
+    font-size: 15px;
+  }
+
+  .section-item-name {
+    font-size: 11px;
+  }
+
+  .add-section-control select {
+    font-size: 11px;
+  }
+
+  .add-section-control button {
+    padding: 9px;
+  }
+}

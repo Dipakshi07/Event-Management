@@ -1,0 +1,101 @@
+
+.stat-card {
+  min-width: 0;
+  padding: 22px;
+  background: #fff;
+  border: 1px solid #edf0f5;
+  border-radius: 15px;
+  transition: transform .2s, box-shadow .2s;
+}
+
+.stat-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 30px rgba(30, 35, 60, .07);
+}
+
+.stat-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.stat-icon {
+  width: 47px;
+  height: 47px;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+}
+
+.stat-events {
+  color: #6552d9;
+  background: #f0edff;
+}
+
+.stat-registrations {
+  color: #159b75;
+  background: #e8f8f2;
+}
+
+.stat-tickets {
+  color: #dc8a27;
+  background: #fff5e8;
+}
+
+.stat-revenue {
+  color: #3388d8;
+  background: #eaf4ff;
+}
+
+.stat-change {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 8px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.stat-change.positive {
+  color: #159b75;
+  background: #e9f8f2;
+}
+
+.stat-change.negative {
+  color: #e05252;
+  background: #fff0ef;
+}
+
+.stat-details {
+  margin-top: 20px;
+}
+
+.stat-details p {
+  margin: 0 0 8px;
+  color: #818a9c;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.stat-details h2 {
+  margin: 0;
+  color: #252b3b;
+  font-size: 29px;
+  letter-spacing: -1px;
+  font-weight: 800;
+}
+
+.stat-details span {
+  display: block;
+  margin-top: 8px;
+  color: #a0a6b3;
+  font-size: 11px;
+}
+
+@media (max-width: 480px) {
+  .stat-card { padding: 16px; }
+  .stat-details h2 { font-size: 24px; }
+}

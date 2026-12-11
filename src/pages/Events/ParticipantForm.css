@@ -1,0 +1,228 @@
+
+.participant-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(15, 23, 42, 0.62);
+  backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.participant-modal {
+  width: min(100%, 680px);
+  max-height: 92vh;
+  overflow-y: auto;
+  background: var(--card-bg, #fff);
+  color: var(--text-primary, #172033);
+  border: 1px solid var(--border-color, #e5e7eb);
+  border-radius: 18px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.2);
+}
+
+.participant-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 25px 28px;
+  border-bottom: 1px solid var(--border-color, #e5e7eb);
+}
+
+.participant-eyebrow {
+  display: block;
+  color: #6d5dfc;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  margin-bottom: 8px;
+}
+
+.participant-modal-header h2 {
+  font-size: 23px;
+  margin: 0 0 6px;
+  font-weight: 750;
+}
+
+.participant-modal-header p {
+  margin: 0;
+  color: var(--text-secondary, #64748b);
+  font-size: 13px;
+}
+
+.participant-close-btn {
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--border-color, #e5e7eb);
+  background: var(--input-bg, #f8fafc);
+  color: inherit;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.participant-modal form {
+  padding: 25px 28px 28px;
+}
+
+.participant-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 19px;
+}
+
+.participant-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.participant-field label {
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.participant-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 47px;
+  padding: 0 13px;
+  border: 1px solid var(--border-color, #dce1ea);
+  background: var(--input-bg, #fff);
+  border-radius: 10px;
+  color: #8993a5;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.participant-input-wrap:focus-within {
+  border-color: #7062ef;
+  box-shadow: 0 0 0 3px rgba(112, 98, 239, 0.11);
+}
+
+.participant-input-wrap input,
+.participant-input-wrap select {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text-primary, #172033);
+  font: inherit;
+  font-size: 13px;
+}
+
+.participant-input-wrap select {
+  cursor: pointer;
+}
+
+.participant-input-wrap input::placeholder {
+  color: #9ca3af;
+}
+
+.participant-form-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 22px;
+  padding: 13px;
+  border-radius: 10px;
+  background: rgba(109, 93, 252, 0.07);
+  color: #6557d8;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.participant-form-error {
+  padding: 12px 14px;
+  margin-top: 16px;
+  border-radius: 9px;
+  background: #fff1f2;
+  color: #be123c;
+  font-size: 13px;
+}
+
+.participant-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 25px;
+}
+
+.participant-form-actions button {
+  min-height: 43px;
+  padding: 0 19px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.participant-cancel-btn {
+  background: var(--input-bg, #f8fafc);
+  border: 1px solid var(--border-color, #dce1ea);
+  color: var(--text-primary, #334155);
+}
+
+.participant-submit-btn {
+  background: #6557e8;
+  color: #fff;
+  border: 1px solid #6557e8;
+}
+
+.participant-submit-btn:hover {
+  background: #5546d4;
+}
+
+.participant-form-actions button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.spin {
+  animation: participant-spin 0.8s linear infinite;
+}
+
+@keyframes participant-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (max-width: 560px) {
+  .participant-modal-overlay {
+    padding: 10px;
+    align-items: flex-start;
+  }
+
+  .participant-modal {
+    max-height: 96vh;
+    margin: auto 0;
+    border-radius: 14px;
+  }
+
+  .participant-modal-header,
+  .participant-modal form {
+    padding: 20px;
+  }
+
+  .participant-form-grid {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+
+  .participant-form-actions {
+    flex-direction: column-reverse;
+  }
+
+  .participant-form-actions button {
+    width: 100%;
+  }
+}

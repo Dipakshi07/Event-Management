@@ -1,0 +1,79 @@
+
+.overview-error {
+  padding: 12px 16px;
+  margin-bottom: 18px;
+  color: #b42318;
+  background: #fef3f2;
+  border: 1px solid #fecdca;
+  border-radius: 10px;
+  font-size: 14px;
+}
+
+.overview-recent-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.overview-recent-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid #eeeeF2;
+}
+
+.overview-recent-item > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.overview-recent-item strong {
+  font-size: 14px;
+  color: #242333;
+}
+
+.overview-recent-item span {
+  font-size: 12px;
+  color: #77758a;
+}
+
+.overview-recent-item small {
+  font-size: 11px;
+  color: #9997a8;
+}
+
+.registration-status {
+  padding: 5px 9px;
+  border-radius: 20px;
+  font-size: 11px;
+  text-transform: capitalize;
+  background: #f2f4f7;
+  color: #475467;
+  white-space: nowrap;
+}
+
+.registration-status.confirmed {
+  background: #ecfdf3;
+  color: #027a48;
+}
+
+.registration-status.pending {
+  background: #fffaeb;
+  color: #b54708;
+}
+
+.registration-status.cancelled,
+.registration-status.rejected {
+  background: #fef3f2;
+  color: #b42318;
+}
+
+@media (max-width: 600px) {
+  .overview-recent-item {
+    align-items: flex-start;
+  }
+}

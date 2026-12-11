@@ -1,0 +1,245 @@
+
+.ticket-form-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  background: rgba(20, 23, 45, 0.58);
+  backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.ticket-form-modal {
+  width: 100%;
+  max-width: 650px;
+  max-height: 92vh;
+  overflow-y: auto;
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: 0 20px 70px rgba(0, 0, 0, 0.2);
+  animation: ticketModalIn 0.25s ease;
+}
+
+@keyframes ticketModalIn {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ticket-form-header {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 23px;
+  border-bottom: 1px solid #eeeef3;
+}
+
+.ticket-form-heading-icon {
+  width: 47px;
+  height: 47px;
+  border-radius: 12px;
+  background: #eeecff;
+  color: #6257e8;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.ticket-form-heading-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.ticket-form-heading-text h2 {
+  font-size: 20px;
+  color: #292d42;
+  margin: 0 0 6px;
+}
+
+.ticket-form-heading-text p {
+  color: #85899a;
+  font-size: 13px;
+  margin: 0;
+}
+
+.ticket-form-close {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 9px;
+  background: #f2f2f7;
+  color: #606579;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.ticket-form-body {
+  padding: 24px;
+}
+
+.ticket-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-bottom: 19px;
+}
+
+.ticket-form-group label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #44495e;
+}
+
+.ticket-form-group input,
+.ticket-form-group textarea,
+.ticket-form-group select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 13px;
+  border: 1px solid #dedfe8;
+  border-radius: 9px;
+  background: white;
+  color: #34394d;
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+  transition: border-color .2s, box-shadow .2s;
+}
+
+.ticket-form-group input:focus,
+.ticket-form-group textarea:focus,
+.ticket-form-group select:focus {
+  border-color: #6257e8;
+  box-shadow: 0 0 0 3px rgba(98, 87, 232, .1);
+}
+
+.ticket-form-group input:disabled {
+  background: #f2f2f5;
+  cursor: not-allowed;
+}
+
+.ticket-form-group textarea {
+  resize: vertical;
+}
+
+.ticket-form-input-icon {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border: 1px solid #dedfe8;
+  border-radius: 9px;
+  padding: 0 12px;
+  color: #9296a5;
+}
+
+.ticket-form-input-icon:focus-within {
+  border-color: #6257e8;
+  box-shadow: 0 0 0 3px rgba(98, 87, 232, .1);
+}
+
+.ticket-form-input-icon input {
+  border: 0;
+  box-shadow: none !important;
+  padding: 12px 0;
+  min-width: 0;
+}
+
+.ticket-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.ticket-form-divider {
+  height: 1px;
+  background: #eeeef3;
+  margin: 8px 0 23px;
+}
+
+.ticket-form-section-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #353a50;
+  font-size: 16px;
+  margin: 0 0 20px;
+}
+
+.ticket-form-section-title svg {
+  color: #6257e8;
+}
+
+.ticket-form-error {
+  padding: 12px 14px;
+  background: #fff0f0;
+  color: #c83e4c;
+  border-radius: 8px;
+  font-size: 13px;
+  margin-bottom: 18px;
+}
+
+.ticket-form-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 19px 24px;
+  border-top: 1px solid #eeeef3;
+}
+
+.ticket-form-footer button {
+  border: 0;
+  border-radius: 9px;
+  padding: 12px 18px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ticket-form-cancel {
+  background: #f0f0f5;
+  color: #555a6e;
+}
+
+.ticket-form-submit {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #6257e8;
+  color: white;
+}
+
+@media (max-width: 550px) {
+  .ticket-form-overlay {
+    padding: 10px;
+  }
+
+  .ticket-form-modal {
+    max-height: 95vh;
+  }
+
+  .ticket-form-header,
+  .ticket-form-body {
+    padding: 17px;
+  }
+
+  .ticket-form-grid {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .ticket-form-footer {
+    padding: 16px;
+  }
+
+  .ticket-form-footer button {
+    flex: 1;
+    justify-content: center;
+  }
+}
