@@ -18,8 +18,8 @@ import {
 } from "lucide-react";
 
 import { useEvents } from "../../hooks/useEvents";
-import Loader from "../../components/Loader";
-import EmptyState from "../../components/EmptyState";
+import Loader from "../../Components/Loader";
+import EmptyState from "../../Components/EmptyState";
 
 import "./EventsList.css";
 
