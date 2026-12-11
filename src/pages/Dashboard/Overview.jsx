@@ -23,10 +23,10 @@ import {
 import { useEvents } from "../../hooks/useEvents";
 import { getDashboardStats } from "../../services/dashboardService";
 
-import StatCard from "../../components/StatCard";
-import EventCard from "../../components/EventCard";
-import EmptyState from "../../components/EmptyState";
-import Loader from "../../components/Loader";
+import StatCard from "../../Components/StatCard";
+import EventCard from "../../Components/EventCard";
+import EmptyState from "../../Components/EmptyState";
+import Loader from "../../Components/Loader";
 
 import "./Overview.css";
 
